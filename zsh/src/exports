@@ -1,0 +1,6 @@
+# ~/.config/zsh/src/exports — interactive tool initialization.
+
+# fnm — Node.js version manager (installs the --use-on-cd directory hook).
+if command -v fnm &> /dev/null; then
+    eval "$(fnm env --use-on-cd --shell zsh)"
+fi

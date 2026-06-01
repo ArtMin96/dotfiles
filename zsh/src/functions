@@ -1,0 +1,13 @@
+# ~/.config/zsh/src/functions
+
+# zoxide — smarter cd. With --cmd cd it REPLACES `cd` (defines cd + cdi), so do
+# not also alias cd elsewhere. Must run after oh-my-zsh's compinit (it is, since
+# this file is sourced from .zshrc after oh-my-zsh.sh). Skipped under Claude Code.
+if [[ "$CLAUDECODE" != "1" ]] && command -v zoxide &> /dev/null; then
+    eval "$(zoxide init --cmd cd zsh)"
+fi
+
+# Make a directory and cd into it.
+mkcd() {
+  mkdir -p "$1" && cd "$1"
+}

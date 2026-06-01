@@ -1,0 +1,7 @@
+*.bak
+*.bak-*
+.DS_Store
+
+# zsh completion cache (machine-specific, regenerated on first run)
+.zcompdump*
+*.zwc
