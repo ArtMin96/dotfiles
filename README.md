@@ -1,62 +1,71 @@
 # dotfiles
 
-Reproducible zsh setup: oh-my-zsh + a small set of modern CLI tools, with a
-modular config split across `~/.zshenv` and `~/.config/zsh/src/`.
+My Ubuntu machine setup: a modular, reproducible bootstrap. Each topic (zsh, and
+more to come) is a self-contained **module** that installs its packages and links
+its config files into place.
 
 ## Usage
 
 ```sh
 git clone <this-repo-url> ~/dotfiles
 cd ~/dotfiles
-./install.sh
+./install.sh            # run every module
+./install.sh zsh        # run only the named module(s)
+./install.sh --list     # list available modules
 exec zsh
 ```
 
-`install.sh` is idempotent — re-running it skips anything already installed and
+Every module is idempotent — re-running skips anything already installed and
 re-links any config that drifted.
 
-## What `install.sh` does
+## Layout
 
-1. `apt` base: `zsh`, `git`, `curl`, `ca-certificates`.
-2. Installs **oh-my-zsh** unattended (`--unattended`, `RUNZSH=no CHSH=no
-   KEEP_ZSHRC=yes`) so it never changes your shell, launches zsh, or overwrites
-   `.zshrc` — this repo owns `.zshrc`.
-3. Installs CLI tools via `apt`: `zoxide`, `eza`, `bat` (`batcat`), `fd-find`
-   (`fdfind`), `ripgrep` (`rg`).
-4. Installs **fnm** via its official script (`--skip-shell`; the shell hook lives
-   in `zsh/src/exports`). Default install dir: `~/.local/share/fnm`.
-5. Symlinks `bat`→`batcat` and `fd`→`fdfind` into `~/.local/bin`.
-6. Symlinks the config files into place (backs up any existing real file to
-   `<file>.bak-<timestamp>` first):
+```text
+dotfiles/
+├── install.sh          # bootstrap dispatcher: ./install.sh [module ...]
+├── lib/
+│   └── common.sh       # shared helpers: log, apt_install, backup_then_link, link_home_tree
+├── modules/
+│   └── zsh/
+│       ├── install.sh  # this module's installer (sources lib/common.sh)
+│       └── home/       # mirrors $HOME; everything here is symlinked into your home dir
+│           ├── .zshrc
+│           ├── .zshenv
+│           └── .config/zsh/src/{aliases,exports,functions}
+└── README.md
+```
 
-   | repo file | linked to |
-   |---|---|
-   | `zsh/.zshrc` | `~/.zshrc` |
-   | `zsh/.zshenv` | `~/.zshenv` |
-   | `zsh/src/aliases` | `~/.config/zsh/src/aliases` |
-   | `zsh/src/exports` | `~/.config/zsh/src/exports` |
-   | `zsh/src/functions` | `~/.config/zsh/src/functions` |
+## How config linking works
 
-7. Sets `zsh` as the default login shell (`chsh`, may prompt for password).
+`link_home_tree` walks a module's `home/` folder and symlinks every file into
+`$HOME` at the **same relative path** — so `modules/zsh/home/.config/zsh/src/aliases`
+becomes `~/.config/zsh/src/aliases`. Any existing real file is moved to
+`<file>.bak-<timestamp>` first. Because configs are symlinks, editing a file in
+the repo changes the live config immediately.
 
-Because configs are **symlinked**, editing a file in this repo changes the live
-config immediately — no re-run needed.
+## Adding a module
 
-## Config layout
+1. `mkdir -p modules/<name>` and write `modules/<name>/install.sh` (source
+   `../../lib/common.sh`, then call `apt_install ...` and `link_home_tree "$MODULE_DIR"`).
+2. Put any config files under `modules/<name>/home/`, mirroring their `$HOME` path.
+3. That's it — `./install.sh` picks the module up automatically; nothing else changes.
+
+## The `zsh` module
+
+Installs oh-my-zsh + `zoxide`, `eza`, `bat`, `fd`, `ripgrep`, `fnm`, links the
+configs, and sets zsh as the default login shell. Config details:
 
 - `~/.zshenv` — PATH and exported env (loaded by *every* zsh, including scripts).
-  Kept minimal: no aliases/functions/evals. PATH is de-duplicated with
-  `typeset -U`.
+  Minimal: no aliases/functions/evals; PATH de-duplicated with `typeset -U`.
 - `~/.zshrc` — interactive: oh-my-zsh, theme, then sources the modules below.
 - `~/.config/zsh/src/exports` — interactive tool init (`fnm`).
-- `~/.config/zsh/src/functions` — helper functions + `zoxide` init. zoxide is run
-  with `--cmd cd`, so **`cd` itself becomes zoxide** (frecency jumps + normal cd).
-  Do not add `alias cd="z"` — with `--cmd cd` there is no `z` command, only
-  `cd`/`cdi`.
+- `~/.config/zsh/src/functions` — helpers + `zoxide` init. zoxide runs with
+  `--cmd cd`, so **`cd` itself becomes zoxide** (frecency jumps + normal cd). Do
+  not add `alias cd="z"` — with `--cmd cd` there is no `z`, only `cd`/`cdi`.
 - `~/.config/zsh/src/aliases` — aliases, each guarded by `command -v` so a missing
   tool degrades to the builtin instead of erroring.
 
-## Install sources (official)
+### Install sources (official)
 
 Every install command is taken from the tool's official documentation:
 
@@ -68,10 +77,10 @@ Every install command is taken from the tool's official documentation:
 - ripgrep — <https://github.com/BurntSushi/ripgrep>
 - fnm — <https://github.com/Schniz/fnm>
 
-## Older distros
+### Older distros
 
 `eza` and `zoxide` are only in Ubuntu 24.04+ / recent Debian repositories. On
-older releases, install them from upstream instead:
+older releases install them from upstream instead:
 
 - eza — add the `deb.gierens.de` apt repository (see eza `INSTALL.md`).
 - zoxide — `curl -sSfL https://raw.githubusercontent.com/ajeetdsouza/zoxide/main/install.sh | sh`
