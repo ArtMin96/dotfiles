@@ -1,0 +1,33 @@
+# ~/.config/zsh/src/path — PATH for every zsh. Sourced by zshenv and again by zprofile.
+# Only directories that exist are added, so one list serves macOS and Omarchy.
+
+# Keep PATH entries unique (zsh keeps the first occurrence). Re-sourcing this file moves
+# our directories back to the front without duplicating them.
+typeset -U path PATH
+
+# Homebrew: normally added by macOS path_helper (/etc/paths.d/homebrew). Fall back to its
+# own setup when that is missing.
+if [[ -x /opt/homebrew/bin/brew ]] && (( ! $+commands[brew] )); then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
+
+# Front of PATH, highest priority first. herd-lite (Linux) and lerd (macOS) come first so
+# their php, composer and node shims win over older copies in ~/.local/bin.
+path=(
+  "$HOME/.config/herd-lite/bin"(N-/)
+  "$HOME/.local/share/lerd/bin"(N-/)
+  "$HOME/.local/bin"(N-/)
+  "$HOME/.local/share/omarchy/bin"(N-/)
+  "$HOME/.local/share/fnm"(N-/)
+  "$HOME/.bun/bin"(N-/)
+  "$HOME/.pixi/bin"(N-/)
+  "$HOME/.cargo/bin"(N-/)
+  "$HOME/.config/composer/vendor/bin"(N-/)
+  "$HOME/.composer/vendor/bin"(N-/)
+  "$HOME/go/bin"(N-/)
+  "$HOME/development/flutter/bin"(N-/)
+  $path
+)
+
+# End of PATH: app-provided launchers that must not shadow anything.
+path+=("$HOME/Library/Application Support/JetBrains/Toolbox/scripts"(N-/))

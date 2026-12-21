@@ -1,0 +1,15 @@
+# Claude Code plugins installed by modules/claude/install.sh, one per line:
+#   <plugin>  <marketplace name>  <marketplace GitHub repo>
+# A plugin counts as installed when any marketplace already provides an enabled plugin of the
+# same name, so a machine never ends up with two servers for one language.
+
+context7               claude-plugins-official  anthropics/claude-plugins-official
+claude-mem             thedotmack               thedotmack/claude-mem
+impeccable             impeccable               pbakaus/impeccable
+
+# Language servers (each needs its server binary; the installer adds those it can).
+php-lsp                claude-plugins-official  anthropics/claude-plugins-official
+typescript-native-lsp  typescript-native-lsp    rubberduck-studio/typescript-native-lsp
+swift-lsp              claude-plugins-official  anthropics/claude-plugins-official
+kotlin-lsp             claude-plugins-official  anthropics/claude-plugins-official
+laravel-lsp            laravel                  laravel/claude-code

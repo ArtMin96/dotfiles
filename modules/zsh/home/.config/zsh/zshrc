@@ -1,0 +1,46 @@
+# ~/.config/zsh/zshrc — interactive shell config. Sourced from the managed block in ~/.zshrc.
+# PATH and exported env live in zshenv.
+
+export ZSH="$HOME/.oh-my-zsh"
+
+ZSH_THEME="agnoster"
+AGNOSTER_DIR_FG=black
+
+plugins=(
+  git
+
+  # Programming languages & tools
+  node
+  npm
+  yarn
+
+  # Productivity
+  history
+  command-not-found
+)
+
+# Community plugins, cloned into $ZSH_CUSTOM by the installer. Loaded only when present so a
+# half-finished install still starts. zsh-syntax-highlighting must stay last.
+for _plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+  [[ -d "${ZSH_CUSTOM:-$ZSH/custom}/plugins/$_plugin" ]] && plugins+=("$_plugin")
+done
+unset _plugin
+
+# Extra completion functions (lerd installs its own here). Must precede oh-my-zsh's compinit.
+fpath=("$HOME/.local/share/zsh/site-functions"(N-/) $fpath)
+
+[[ -f "$ZSH/oh-my-zsh.sh" ]] && source "$ZSH/oh-my-zsh.sh"
+
+# --- Modular config loader: interactive-only settings from ~/.config/zsh/src/ ---
+ZSH_CONFIG="$HOME/.config/zsh/src"
+
+# Exports: runtime managers and per-project env (mise, direnv, bun completions).
+[[ -f "$ZSH_CONFIG/exports" ]] && source "$ZSH_CONFIG/exports"
+
+# Functions: helpers + zoxide init (must come after oh-my-zsh's compinit above).
+[[ -f "$ZSH_CONFIG/functions" ]] && source "$ZSH_CONFIG/functions"
+
+# Aliases.
+[[ -f "$ZSH_CONFIG/aliases" ]] && source "$ZSH_CONFIG/aliases"
+
+unset ZSH_CONFIG

@@ -1,0 +1,4 @@
+# ~/.config/zsh/zprofile — login shells only. Sourced from the managed block in ~/.zprofile.
+# On macOS, /etc/zprofile runs path_helper after ~/.zshenv and moves system directories in
+# front of ours, so re-apply our PATH order here. On Linux this is a cheap no-op.
+source "$HOME/.config/zsh/src/path"

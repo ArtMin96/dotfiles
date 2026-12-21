@@ -1,0 +1,49 @@
+{
+  "env": {
+    "ENABLE_LSP_TOOL": "1",
+    "ENABLE_TOOL_SEARCH": "true",
+    "CLAUDE_CODE_NO_FLICKER": "1",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "opus",
+    "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS": "7",
+    "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "2",
+    "CLAUDE_MEM_CONTEXT_OBSERVATIONS": "0",
+    "CLAUDE_MEM_CONTEXT_SESSION_COUNT": "0",
+    "CLAUDE_MEM_WELCOME_HINT_ENABLED": "false",
+    "CLAUDE_CODE_PROMPT_CACHE_TTL": "1h",
+    "CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR": "1"
+  },
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "includeCoAuthoredBy": false,
+  "permissions": {
+    "allow": [
+      "mcp__codegraph__*",
+      "mcp__plugin_context7_context7__*"
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "refreshInterval": 60
+  },
+  "enabledPlugins": {
+    "typescript-lsp@claude-plugins-official": false
+  },
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "medium"
+    },
+    "claude-fable-5-1": {
+      "effortLevel": "high"
+    },
+    "claude-sonnet-5-5": {
+      "effortLevel": "high"
+    }
+  },
+  "advisorModel": "fable",
+  "skipDangerousModePermissionPrompt": true,
+  "editorMode": "normal",
+  "remoteControlAtStartup": true,
+  "agentPushNotifEnabled": true
+}
