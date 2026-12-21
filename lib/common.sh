@@ -77,7 +77,8 @@ refresh_path() {
     "$HOME/.cargo/bin" \
     "$HOME/.config/composer/vendor/bin" \
     "$HOME/.composer/vendor/bin" \
-    /opt/homebrew/bin; do
+    /opt/homebrew/bin \
+    /usr/local/bin; do
     case ":$PATH:" in *":$d:"*) ;; *) [ -d "$d" ] && PATH="$d:$PATH" ;; esac
   done
   export PATH

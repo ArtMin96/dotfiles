@@ -21,7 +21,11 @@ case "$DOTFILES_PLATFORM" in
     else
       info "installing Homebrew (official script; asks for your password)"
       /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-      eval "$(/opt/homebrew/bin/brew shellenv)"
+      # Apple Silicon installs to /opt/homebrew, Intel to /usr/local.
+      for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+        [ -x "$brew_bin" ] && { eval "$("$brew_bin" shellenv)"; break; }
+      done
+      have brew || die "Homebrew installed but brew is not on PATH"
       ok "Homebrew installed"
     fi
     ;;

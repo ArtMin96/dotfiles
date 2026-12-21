@@ -56,7 +56,7 @@ dotfiles/
         ├── install.sh
         ├── settings.json      # merged into ~/.claude/settings.json
         ├── plugins            # plugin list: name, marketplace, marketplace repo
-        └── home/.claude/statusline.conf
+        └── statusline.conf    # linked into the Claude config folder
 ```
 
 A module is a folder with an `install.sh`. Files under its `home/` folder are symlinked
@@ -67,7 +67,8 @@ into `$HOME` at the same relative path, and an existing file is first moved to
 
 Three kinds of file, handled three ways:
 
-- **Linked.** `~/.config/zsh/*` and `~/.claude/statusline.conf` are symlinks into the repo.
+- **Linked.** `~/.config/zsh/*` and `statusline.conf` in the Claude config folder are
+  symlinks into the repo.
 - **Managed block.** `~/.zshenv`, `~/.zprofile` and `~/.zshrc` stay real files. Each holds
   one block between `# >>> dotfiles >>>` and `# <<< dotfiles <<<` that sources the linked
   file of the same name. Installers such as rustup, bun, OrbStack or a project bootstrap
@@ -124,6 +125,9 @@ Steps, in order:
 
 6. codegraph: the CLI from its official installer, then `codegraph install --target claude
    --location global` to register its MCP server for Claude Code only.
+
+The module writes to `$CLAUDE_CONFIG_DIR` when it is set, and to `~/.claude` (with
+`~/.claude.json`) otherwise, matching where Claude Code itself looks.
 
 The tracked `settings.json` holds only portable keys. Machine-specific values stay in the
 local file: hooks that other apps install, project MCP approvals, the theme,

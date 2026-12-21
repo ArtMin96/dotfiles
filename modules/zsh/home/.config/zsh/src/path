@@ -6,9 +6,12 @@
 typeset -U path PATH
 
 # Homebrew: normally added by macOS path_helper (/etc/paths.d/homebrew). Fall back to its
-# own setup when that is missing.
-if [[ -x /opt/homebrew/bin/brew ]] && (( ! $+commands[brew] )); then
-  eval "$(/opt/homebrew/bin/brew shellenv)"
+# own setup when that is missing. Apple Silicon uses /opt/homebrew, Intel /usr/local.
+if (( ! $+commands[brew] )); then
+  for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    [[ -x $_brew ]] && { eval "$($_brew shellenv)"; break; }
+  done
+  unset _brew
 fi
 
 # Front of PATH, highest priority first. herd-lite (Linux) and lerd (macOS) come first so

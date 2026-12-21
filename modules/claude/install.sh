@@ -8,7 +8,14 @@ MODULE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../../lib/common.sh
 . "$MODULE_DIR/../../lib/common.sh"
 
-CLAUDE_DIR="$HOME/.claude"
+# Claude Code reads CLAUDE_CONFIG_DIR when set; its global .claude.json then lives inside it.
+if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
+  CLAUDE_DIR="$CLAUDE_CONFIG_DIR"
+  CLAUDE_JSON="$CLAUDE_DIR/.claude.json"
+else
+  CLAUDE_DIR="$HOME/.claude"
+  CLAUDE_JSON="$HOME/.claude.json"
+fi
 SETTINGS="$CLAUDE_DIR/settings.json"
 mkdir -p "$CLAUDE_DIR"
 
@@ -23,7 +30,7 @@ fi
 
 step "Status bar"
 # Link the config first: the status bar installer never overwrites an existing one.
-link_home_tree "$MODULE_DIR"
+backup_then_link "$MODULE_DIR/statusline.conf" "$CLAUDE_DIR/statusline.conf"
 # The official installer is safe to re-run and is also how the bar updates. It adds a
 # statusLine entry to settings.json only when there is none.
 if ! run "claude-code-status-bar installed/updated" \
@@ -141,7 +148,7 @@ else
     || warn "codegraph install failed"
   refresh_path
 fi
-if [ -f "$HOME/.claude.json" ] && jq -e '.mcpServers.codegraph' "$HOME/.claude.json" >/dev/null 2>&1; then
+if [ -f "$CLAUDE_JSON" ] && jq -e '.mcpServers.codegraph' "$CLAUDE_JSON" >/dev/null 2>&1; then
   skip "codegraph MCP server registered"
 elif have codegraph; then
   run "codegraph MCP server registered" codegraph install --target claude --location global --yes \
