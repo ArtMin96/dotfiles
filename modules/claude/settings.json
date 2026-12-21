@@ -9,8 +9,7 @@
     "CLAUDE_MEM_CONTEXT_OBSERVATIONS": "0",
     "CLAUDE_MEM_CONTEXT_SESSION_COUNT": "0",
     "CLAUDE_MEM_WELCOME_HINT_ENABLED": "false",
-    "CLAUDE_CODE_PROMPT_CACHE_TTL": "1h",
-    "CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR": "1"
+    "CLAUDE_CODE_PROMPT_CACHE_TTL": "1h"
   },
   "attribution": {
     "commit": "",
@@ -30,18 +29,6 @@
   "enabledPlugins": {
     "typescript-lsp@claude-plugins-official": false
   },
-  "modelSettings": {
-    "claude-opus-5-5": {
-      "effortLevel": "medium"
-    },
-    "claude-fable-5-1": {
-      "effortLevel": "high"
-    },
-    "claude-sonnet-5-5": {
-      "effortLevel": "high"
-    }
-  },
-  "advisorModel": "fable",
   "skipDangerousModePermissionPrompt": true,
   "editorMode": "normal",
   "remoteControlAtStartup": true,
