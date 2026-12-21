@@ -1,0 +1,14 @@
+# ~/.config/zsh/zshenv — environment for ALL zsh shells (login, interactive, scripts).
+# Sourced from the managed block in ~/.zshenv. Keep it minimal: PATH and exported
+# variables only. No aliases, functions, hooks or `eval` of interactive tools.
+
+source "$HOME/.config/zsh/src/path"
+
+export EDITOR="nano"
+
+# herd-lite PHP (Linux) looks here for additional .ini files.
+if [[ -d "$HOME/.config/herd-lite/bin" && ":$PHP_INI_SCAN_DIR:" != *":$HOME/.config/herd-lite/bin:"* ]]; then
+  export PHP_INI_SCAN_DIR="$HOME/.config/herd-lite/bin:$PHP_INI_SCAN_DIR"
+fi
+
+[[ -d "$HOME/.bun" ]] && export BUN_INSTALL="$HOME/.bun"

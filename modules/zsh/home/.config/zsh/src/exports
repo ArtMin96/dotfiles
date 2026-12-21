@@ -1,6 +1,18 @@
 # ~/.config/zsh/src/exports — interactive tool initialization.
 
-# fnm — Node.js version manager (installs the --use-on-cd directory hook).
-if command -v fnm &> /dev/null; then
-    eval "$(fnm env --use-on-cd --shell zsh)"
+# mise — runtime manager (Node, Python, ...). Omarchy ships it; the installer adds it on
+# macOS. fnm is the fallback on a machine without mise.
+if (( $+commands[mise] )); then
+  eval "$(mise activate zsh)"
+elif (( $+commands[fnm] )); then
+  eval "$(fnm env --use-on-cd --shell zsh)"
 fi
+
+# direnv — loads a project's .envrc on cd. A mise shim with no global version exits
+# non-zero, so hook it only when it actually runs.
+if (( $+commands[direnv] )) && direnv version &> /dev/null; then
+  eval "$(direnv hook zsh)"
+fi
+
+# bun completions.
+[[ -s "$HOME/.bun/_bun" ]] && source "$HOME/.bun/_bun"

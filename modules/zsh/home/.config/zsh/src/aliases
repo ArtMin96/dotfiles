@@ -1,32 +1,40 @@
 # ~/.config/zsh/src/aliases
 
-# --- Modern replacements (only aliased if the tool is installed) ---
+# Replacement and safety aliases are for people at a terminal. Claude Code's shell loads this
+# file too, and there they break commands: `grep -E` means something else to rg, and
+# `rm -i` without a terminal to answer it keeps the file.
+if [[ -z "$CLAUDECODE" ]]; then
 
-# eza — ls replacement
-if command -v eza &> /dev/null; then
-  alias ls="eza --icons --git"
-  alias ll="eza -l --icons --git -a"
-  alias lt="eza --tree --level=2 --icons"
+  # --- Modern replacements (only aliased if the tool is installed) ---
+
+  # eza — ls replacement
+  if command -v eza &> /dev/null; then
+    alias ls="eza --icons --git"
+    alias ll="eza -l --icons --git -a"
+    alias lt="eza --tree --level=2 --icons"
+  fi
+
+  # bat — cat replacement
+  command -v bat &> /dev/null && alias cat="bat"
+
+  # ripgrep — grep replacement
+  command -v rg &> /dev/null && alias grep="rg"
+
+  # fd — find replacement
+  command -v fd &> /dev/null && alias find="fd"
+
+  # --- Safety ---
+  alias cp="cp -iv"
+  alias mv="mv -iv"
+  alias rm="rm -iv"
 fi
-
-# bat — cat replacement
-command -v bat &> /dev/null && alias cat="bat"
-
-# ripgrep — grep replacement
-command -v rg &> /dev/null && alias grep="rg"
-
-# fd — find replacement. Skipped under Claude Code: rtk passthrough needs real find.
-[[ -z "$CLAUDECODE" ]] && command -v fd &> /dev/null && alias find="fd"
 
 # Note: `cd` is provided by zoxide (zoxide init --cmd cd, in functions).
 # Do not add `alias cd="z"` — with --cmd cd there is no `z`, only `cd`/`cdi`.
 
-# --- Safety & utilities ---
-alias cp="cp -iv"
-alias mv="mv -iv"
-alias rm="rm -iv"
-
-# Wails (cross-platform Go app builder)
-alias wails="/home/arthur/go/bin/wails"
-alias wails-dev='wails dev -tags webkit2_41'
-alias wails-build='wails build -tags webkit2_41'
+# Wails (cross-platform Go app builder; ~/go/bin is on PATH). The webkit2_41 tag is for
+# Linux distros that ship WebKitGTK 4.1 only.
+if [[ "$OSTYPE" == linux* ]] && command -v wails &> /dev/null; then
+  alias wails-dev='wails dev -tags webkit2_41'
+  alias wails-build='wails build -tags webkit2_41'
+fi
